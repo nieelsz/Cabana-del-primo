@@ -468,7 +468,8 @@
           x: Math.sin(a) * R,
           y: -Math.cos(a) * R,
           rotation: d * STEP,
-          scale: 1 - Math.min(Math.abs(d), 1.6) * 0.28,
+          scale: 1 - Math.min(Math.abs(d), 1.6) * 0.3,
+          filter: `brightness(${1 - Math.min(Math.abs(d), 1) * 0.45})`,
           autoAlpha: Math.abs(d) > 2.6 ? 0 : 1,
         });
       });

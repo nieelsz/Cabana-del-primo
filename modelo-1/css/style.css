@@ -314,3 +314,9 @@ figure { margin: 0; }
   .rv { opacity: 1; transform: none; }
   .split .w { opacity: 1; }
 }
+
+/* Crédito Dev+ */
+.devmais{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:20px auto 0;font-size:12px;opacity:.7;text-align:center}
+.devmais img{height:20px;width:auto;display:block}
+.devmais a{text-decoration:underline;text-underline-offset:2px}
+.devmais a:hover{opacity:.8}

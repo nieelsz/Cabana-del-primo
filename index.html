@@ -10,8 +10,14 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // ao atualizar a página, sempre volta para o hero (sem restaurar rolagem nem âncora)
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    window.addEventListener("load", () => window.scrollTo(0, 0));
+  </script>
   <script>
     // mostra a abertura só quando o JS roda e ninguém pediu menos movimento
     try {
@@ -26,6 +32,7 @@
       <div class="door door--l"><span class="door__frame"></span><span class="door__word">Nossa</span><i class="door__handle"></i></div>
       <div class="door door--r"><span class="door__frame"></span><span class="door__word">Casa</span><i class="door__handle"></i></div>
     </div>
+    <img class="intro__flame" src="assets/img/chama.png" alt="" aria-hidden="true">
     <p class="intro__kicker eyebrow" aria-hidden="true">Esta é</p>
     <button class="intro__skip" id="introSkip">Pular abertura</button>
   </div>
@@ -59,10 +66,10 @@
     <!-- Hero: slideshow -->
     <section class="hero" id="inicio" tabindex="-1">
       <div class="slides" id="slides">
-        <figure class="slide is-active"><img src="assets/img/salao-principal.jpg" alt="Salão principal com mesas postas"></figure>
-        <figure class="slide"><img src="assets/img/adega.jpg" alt="Adega Grand Cru"></figure>
-        <figure class="slide"><img src="assets/img/hero-corte.jpg" alt="Corte da parrilla servido com risoto"></figure>
-        <figure class="slide"><img src="assets/img/fachada.jpg" alt="Fachada da casa com jardim"></figure>
+        <figure class="slide is-active"><img src="assets/img/salao-jardim.jpg" alt="Salão principal com mesas postas e jardim"></figure>
+        <figure class="slide"><img src="assets/img/adega.jpg" alt="Adega del Primo" style="object-position:50% 40%"></figure>
+        <figure class="slide"><img src="assets/img/hero-fogo.jpg" alt="Corte na grelha sobre o fogo da parrilla" style="object-position:50% 62%"></figure>
+        <figure class="slide"><img src="assets/img/fachada-nova.jpg" alt="Fachada da casa com jardim"></figure>
       </div>
       <div class="hero__veil"></div>
 
@@ -87,12 +94,12 @@
 
     </section>
 
-    <!-- História: capítulos deslizam para o lado com o scroll -->
+    <!-- História: slide lateral automático, com botões para passar -->
     <section class="story" id="historia">
       <div class="story__pin">
         <div class="story__track" id="storyTrack">
           <article class="chapter">
-            <figure class="chapter__img"><img src="assets/img/fachada.jpg" alt="Fachada do Cabaña del Primo no Jardins Open Mall" loading="lazy"></figure>
+            <figure class="chapter__img"><img src="assets/img/fachada-nova.jpg" alt="Fachada do Cabaña del Primo no Jardins Open Mall" loading="lazy"></figure>
             <div class="chapter__body">
               <span class="chapter__num" aria-hidden="true">I</span>
               <p class="eyebrow">Capítulo I · A origem</p>
@@ -101,7 +108,7 @@
             </div>
           </article>
           <article class="chapter">
-            <figure class="chapter__img"><img src="assets/img/risoto-carne.jpg" alt="Corte da parrilla servido com risoto" loading="lazy"></figure>
+            <figure class="chapter__img"><img src="assets/img/corte-fatiado.jpg" alt="Corte da parrilla fatiado na tábua com sal grosso" loading="lazy"></figure>
             <div class="chapter__body">
               <span class="chapter__num" aria-hidden="true">II</span>
               <p class="eyebrow">Capítulo II · O corte</p>
@@ -110,7 +117,7 @@
             </div>
           </article>
           <article class="chapter">
-            <figure class="chapter__img"><img src="assets/img/mesa-vinho.jpg" alt="Mesa posta com vinho" loading="lazy"></figure>
+            <figure class="chapter__img"><img src="assets/img/frutos-do-mar.jpg" alt="Tábua de frutos do mar grelhados: polvo, lagosta e camarões" loading="lazy"></figure>
             <div class="chapter__body">
               <span class="chapter__num" aria-hidden="true">III</span>
               <p class="eyebrow">Capítulo III · A mesa</p>
@@ -119,9 +126,11 @@
             </div>
           </article>
         </div>
-        <div class="story__ui" aria-hidden="true">
-          <span class="story__count"><b id="storyNum">I</b> / III</span>
-          <span class="story__bar"><i id="storyBar"></i></span>
+        <div class="story__ui">
+          <button type="button" class="story__nav" data-dir="-1" aria-label="Capítulo anterior">←</button>
+          <span class="story__count" aria-live="polite"><b id="storyNum">I</b> / III</span>
+          <span class="story__bar" aria-hidden="true"><i id="storyBar"></i></span>
+          <button type="button" class="story__nav" data-dir="1" aria-label="Próximo capítulo">→</button>
         </div>
       </div>
     </section>
@@ -134,19 +143,19 @@
       </header>
       <div class="panels" id="panels">
         <article class="panel is-open" tabindex="0">
-          <img src="assets/img/salao-principal.jpg" alt="Salão principal" loading="lazy">
+          <img src="assets/img/salao-jardim.jpg" alt="Salão principal" loading="lazy">
           <div class="panel__body"><span class="panel__n">01</span><h3>Salão</h3><p>Pé-direito alto, cortinas de linho e luz natural ao longo do dia.</p></div>
         </article>
         <article class="panel" tabindex="0">
-          <img src="assets/img/adega.jpg" alt="Adega Grand Cru" loading="lazy">
-          <div class="panel__body"><span class="panel__n">02</span><h3>Grand Cru</h3><p>Mesas entre as garrafas, para quem escolhe o vinho primeiro.</p></div>
+          <img src="assets/img/adega.jpg" alt="Adega del Primo" loading="lazy">
+          <div class="panel__body"><span class="panel__n">02</span><h3>Adega del Primo</h3><p>Mesas entre as garrafas, para quem escolhe o vinho primeiro.</p></div>
         </article>
         <article class="panel" tabindex="0">
-          <img src="assets/img/drinks.jpg" alt="Bar" loading="lazy">
+          <img src="assets/img/bar-drinks.jpg" alt="Drinks do bar" loading="lazy">
           <div class="panel__body"><span class="panel__n">03</span><h3>Bar</h3><p>Coquetéis autorais com frutas frescas para abrir a noite.</p></div>
         </article>
         <article class="panel" tabindex="0">
-          <img src="assets/img/salao.jpg" alt="Espaço privativo" loading="lazy">
+          <img src="assets/img/privativo.jpg" alt="Espaço privativo" loading="lazy">
           <div class="panel__body"><span class="panel__n">04</span><h3>Privativo</h3><p>Para até 80 convidados, com entrada e banheiro independentes.</p></div>
         </article>
       </div>
@@ -162,36 +171,36 @@
 
         <div class="wheel__stage">
           <div class="wheel__ring" id="ring">
-            <figure class="plate" data-tag="Da parrilla" data-desc="Risoto cremoso, demi-glace e crispy de cebola.">
-              <img src="assets/img/risoto-carne.jpg" alt="Bife de chorizo com risoto" loading="lazy">
-              <figcaption><b>Bife de chorizo</b><span>Risoto cremoso, demi-glace e crispy de cebola.</span></figcaption>
+            <figure class="plate" data-tag="Do mar" data-desc="Polvo, lagosta e camarões grelhados, com batatas e cebolas assadas.">
+              <img src="assets/img/frutos-do-mar.jpg" alt="Tábua do mar com polvo, lagosta e camarões" loading="lazy">
+              <figcaption><b>Tábua do mar</b><span>Polvo, lagosta e camarões grelhados, com batatas e cebolas assadas.</span></figcaption>
             </figure>
-            <figure class="plate" data-tag="Do mar" data-desc="Purê de abóbora, tomates tostados e brotos.">
-              <img src="assets/img/polvo.jpg" alt="Polvo na brasa com purê de abóbora" loading="lazy">
-              <figcaption><b>Polvo na brasa</b><span>Purê de abóbora, tomates tostados e brotos.</span></figcaption>
+            <figure class="plate" data-tag="Cortes premium" data-desc="Filé ao molho de trufas, com risoto de cogumelos e cebola crispy.">
+              <img src="assets/img/prato-carne-risoto.jpg" alt="Filet roti com trufas e risoto" loading="lazy">
+              <figcaption><b>Filet roti com trufas</b><span>Ao molho de trufas, com risoto de cogumelos e cebola crispy.</span></figcaption>
             </figure>
-            <figure class="plate" data-tag="Do mar" data-desc="Selado ao ponto, crosta de gergelim e purê de baroa.">
-              <img src="assets/img/atum.jpg" alt="Atum em crosta de gergelim" loading="lazy">
-              <figcaption><b>Atum em crosta</b><span>Selado ao ponto, crosta de gergelim e purê de baroa.</span></figcaption>
+            <figure class="plate" data-tag="Parrilla" data-desc="Corte macio e suculento, grelhado na parrilla.">
+              <img src="assets/img/flat-iron.jpg" alt="Flat iron grelhado na tábua" loading="lazy">
+              <figcaption><b>Flat iron</b><span>Corte macio e suculento, grelhado na parrilla.</span></figcaption>
             </figure>
-            <figure class="plate" data-tag="Do mar" data-desc="Batata-doce tostada e purê aveludado.">
-              <img src="assets/img/peixe.jpg" alt="Peixe da casa com batata-doce" loading="lazy">
-              <figcaption><b>Peixe da casa</b><span>Batata-doce tostada e purê aveludado.</span></figcaption>
+            <figure class="plate" data-tag="Entradas" data-desc="Mini-hambúrgueres de salmão com guacamole e crocante de ervas, servidos com torradas.">
+              <img src="assets/img/prato-bolinho-salmao.jpg" alt="Mini-hambúrgueres de salmão com guacamole" loading="lazy">
+              <figcaption><b>Mini-hambúrguer de salmão</b><span>Com guacamole e crocante de ervas, servido com torradas.</span></figcaption>
             </figure>
-            <figure class="plate" data-tag="Sobremesa" data-desc="Sorvete, calda quente de chocolate e farofa crocante.">
-              <img src="assets/img/carolinas.jpg" alt="Carolinas recheadas com sorvete" loading="lazy">
-              <figcaption><b>Carolinas rellenas</b><span>Sorvete, calda quente de chocolate e farofa crocante.</span></figcaption>
+            <figure class="plate" data-tag="Do mar" data-desc="Atum selado em crosta de gergelim, servido com purê.">
+              <img src="assets/img/prato-atum-selado.jpg" alt="Atum com crosta de gergelim" loading="lazy">
+              <figcaption><b>Atum com crosta de gergelim</b><span>Atum selado em crosta de gergelim, servido com purê.</span></figcaption>
             </figure>
-            <figure class="plate" data-tag="Sobremesa" data-desc="Calda generosa de doce de leite e cacau.">
-              <img src="assets/img/sobremesa-bolo.jpg" alt="Torta com calda de doce de leite" loading="lazy">
-              <figcaption><b>Torta de doce de leite</b><span>Calda generosa de doce de leite e cacau.</span></figcaption>
+            <figure class="plate" data-tag="Sobremesa" data-desc="Merengue maçaricado sobre camadas de biscoito e creme, com sorvete, calda e farofa crocante.">
+              <img src="assets/img/prato-imperdivel.jpg" alt="Sobremesa Imperdível com merengue e sorvete" loading="lazy">
+              <figcaption><b>Imperdível</b><span>Merengue maçaricado, camadas de biscoito e creme, sorvete e calda.</span></figcaption>
             </figure>
           </div>
         </div>
 
         <div class="wheel__info" aria-hidden="true">
-          <div class="wheel__name"><span class="wheel__tag" id="wheelTag">Da parrilla</span><h3 id="wheelName">Bife de chorizo</h3></div>
-          <p class="wheel__desc" id="wheelDesc">Risoto cremoso, demi-glace e crispy de cebola.</p>
+          <div class="wheel__name"><span class="wheel__tag" id="wheelTag">Do mar</span><h3 id="wheelName">Tábua do mar</h3></div>
+          <p class="wheel__desc" id="wheelDesc">Polvo, lagosta e camarões grelhados, com batatas e cebolas assadas.</p>
         </div>
 
         <div class="wheel__foot">
@@ -203,15 +212,15 @@
 
     <!-- Eventos -->
     <section class="events" id="eventos">
-      <img class="events__bg" src="assets/img/salao.jpg" alt="" aria-hidden="true" loading="lazy">
+      <img class="events__bg" src="assets/img/privativo-mesas.jpg" alt="" aria-hidden="true" loading="lazy">
       <div class="events__inner">
         <p class="eyebrow">Espaço privativo</p>
         <h2 class="h2">Para os encontros<br>que merecem a casa</h2>
         <p>Cardápio personalizado, som, luz, telão e uma entrada só sua.</p>
         <dl class="events__stats">
-          <div><dt>80</dt><dd>convidados</dd></div>
-          <div><dt>1</dt><dd>entrada independente</dd></div>
-          <div><dt>∞</dt><dd>cardápios possíveis</dd></div>
+          <div data-enter="zoom-in"><dt>80</dt><dd>convidados</dd></div>
+          <div data-enter="zoom-in"><dt>1</dt><dd>entrada independente</dd></div>
+          <div data-enter="zoom-in"><dt>∞</dt><dd>cardápios possíveis</dd></div>
         </dl>
         <a class="cta" href="https://wa.me/5585992181362?text=Ol%C3%A1!%20Gostaria%20de%20uma%20proposta%20para%20evento%20no%20espa%C3%A7o%20privativo." target="_blank" rel="noopener">Solicitar proposta</a>
       </div>
@@ -224,25 +233,27 @@
         <h2 class="h2">Duas casas</h2>
       </header>
       <div class="units__grid">
-        <article class="unit">
-          <figure class="unit__media"><img src="assets/img/fachada.jpg" alt="Unidade Jardins" loading="lazy"></figure>
+        <article class="unit" data-enter="zoom-in">
+          <figure class="unit__media"><img src="assets/img/fachada-nova.jpg" alt="Unidade Jardins" loading="lazy"></figure>
           <div class="unit__body">
             <div class="unit__top"><h3>Jardins</h3><span class="open" data-unit="jardins"></span></div>
             <p>Rua Maria Tomásia, 503 · Jardins Open Mall · Aldeota</p>
             <table class="hours">
-              <tr><th>Seg a dom</th><td>12h — 00h</td></tr>
+              <tr><th>Seg a sáb</th><td>11h30–16h · 18h–23h</td></tr>
+              <tr><th>Domingo</th><td>11h30–16h · 18h–21h</td></tr>
             </table>
             <div class="unit__links"><a href="tel:+5585992181362">(85) 99218-1362</a><a href="https://www.google.com/maps/search/?api=1&query=Cabana+del+Primo+Rua+Maria+Tomasia+503+Fortaleza" target="_blank" rel="noopener">Mapa ↗</a></div>
           </div>
         </article>
-        <article class="unit">
-          <figure class="unit__media"><img src="assets/img/riomar.jpg" alt="Unidade RioMar" loading="lazy"></figure>
+        <article class="unit" data-enter="zoom-in">
+          <figure class="unit__media"><img src="assets/img/parede-logo.jpg" alt="Unidade RioMar" loading="lazy" style="object-position:50% 38%"></figure>
           <div class="unit__body">
             <div class="unit__top"><h3>RioMar</h3><span class="open" data-unit="riomar"></span></div>
             <p>R. Des. Lauro Nogueira, 1500 · Espaço Gourmet · Shopping RioMar</p>
             <table class="hours">
-              <tr><th>Seg a sáb</th><td>12h — 00h</td></tr>
-              <tr><th>Domingo</th><td>12h — 22h</td></tr>
+              <tr><th>Seg a qui</th><td>11h30–16h · 18h–22h</td></tr>
+              <tr><th>Sex e sáb</th><td>11h30–16h · 18h–23h</td></tr>
+              <tr><th>Domingo</th><td>11h30–16h · 18h–21h</td></tr>
             </table>
             <div class="unit__links"><a href="tel:+558530353691">(85) 3035-3691</a><a href="https://www.google.com/maps/search/?api=1&query=Cabana+del+Primo+Shopping+RioMar+Fortaleza" target="_blank" rel="noopener">Mapa ↗</a></div>
           </div>
@@ -252,21 +263,59 @@
   </main>
 
   <footer class="ft">
-    <div class="ft__row">
-      <img src="assets/img/logo-light.png" alt="Cabaña del Primo" class="ft__logo" loading="lazy">
-      <p class="ft__line">Nossa casa argentina</p>
-      <nav class="ft__social">
-        <a href="https://www.instagram.com/cabanadelprimo/" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://www.facebook.com/cabanadelprimo" target="_blank" rel="noopener">Facebook</a>
-        <a href="https://www.tiktok.com/@cabanadelprimo" target="_blank" rel="noopener">TikTok</a>
-        <a href="https://www.tripadvisor.com.br/Restaurant_Review-g303293-d1675629-Reviews-Cabana_del_Primo-Fortaleza_State_of_Ceara.html" target="_blank" rel="noopener">Tripadvisor</a>
-      </nav>
+    <div class="ft__grid">
+      <div class="ft__col" data-enter="fade-up">
+        <p class="ft__label">Navegue</p>
+        <ul class="ft__list">
+          <li><a href="#historia">História</a></li>
+          <li><a href="#ambientes">Ambientes</a></li>
+          <li><a href="#carta">Carta</a></li>
+          <li><a href="#eventos">Eventos</a></li>
+          <li><a href="#unidades">Unidades</a></li>
+        </ul>
+      </div>
+      <div class="ft__col" data-enter="fade-up">
+        <p class="ft__label">Jardins</p>
+        <ul class="ft__list">
+          <li><a href="tel:+5585992181362">(85) 99218-1362</a></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&query=Cabana+del+Primo+Rua+Maria+Tomasia+503+Fortaleza" target="_blank" rel="noopener">Como chegar ↗</a></li>
+        </ul>
+        <p class="ft__note">Rua Maria Tomásia, 503<br>Jardins Open Mall · Aldeota</p>
+      </div>
+      <div class="ft__col" data-enter="fade-up">
+        <p class="ft__label">RioMar</p>
+        <ul class="ft__list">
+          <li><a href="tel:+558530353691">(85) 3035-3691</a></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&query=Cabana+del+Primo+Shopping+RioMar+Fortaleza" target="_blank" rel="noopener">Como chegar ↗</a></li>
+        </ul>
+        <p class="ft__note">R. Des. Lauro Nogueira, 1500<br>Espaço Gourmet · Shopping RioMar</p>
+      </div>
+      <div class="ft__col" data-enter="fade-up">
+        <p class="ft__label">Redes</p>
+        <ul class="ft__list">
+          <li><a href="https://www.instagram.com/cabanadelprimo/" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.facebook.com/cabanadelprimo" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.tiktok.com/@cabanadelprimo" target="_blank" rel="noopener">TikTok</a></li>
+          <li><a href="https://www.tripadvisor.com.br/Restaurant_Review-g303293-d1675629-Reviews-Cabana_del_Primo-Fortaleza_State_of_Ceara.html" target="_blank" rel="noopener">Tripadvisor</a></li>
+        </ul>
+      </div>
+      <div class="ft__col ft__col--side" data-enter="fade-up">
+        <p class="ft__label">Reservas</p>
+        <div class="ft__ctas">
+          <button type="button" class="ft__pill ft__pill--solid" data-booking>Reservar mesa</button>
+          <a class="ft__pill" href="http://digitalmenu.com.br/cabana/" target="_blank" rel="noopener">Carta completa</a>
+        </div>
+        <ul class="ft__legal">
+          <li><a href="mailto:contato@cabanadelprimo.com.br">contato@cabanadelprimo.com.br</a></li>
+          <li><button class="motion-toggle" id="motionToggle" aria-pressed="false">Reduzir movimento</button></li>
+        </ul>
+        <p class="ft__copy">© <span id="year"></span> Cabaña del Primo</p>
+      </div>
+      <div class="ft__brand">
+        <img src="assets/img/logo-light.png" alt="Cabaña del Primo" class="ft__logo" loading="lazy">
+      </div>
     </div>
-    <div class="ft__bottom">
-      <span>© <span id="year"></span> Cabaña del Primo</span>
-      <a href="mailto:contato@cabanadelprimo.com.br">contato@cabanadelprimo.com.br</a>
-      <button class="motion-toggle" id="motionToggle" aria-pressed="false">Reduzir movimento</button>
-    </div>
+
     <p class="devmais"><a href="https://devmais.com" target="_blank" rel="noopener" aria-label="Dev+" style="display:inline-flex"><img src="assets/img/devmais-logo.svg" alt="Dev+" height="20"></a><span>Desenvolvido por Dev+</span><a href="mailto:atendimento@devmais.com">atendimento@devmais.com</a></p>
   </footer>
 
@@ -340,6 +389,8 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/animejs@4.2.2/dist/bundles/anime.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/motion@12.0.0/dist/motion.js"></script>
   <script src="script.js"></script>
+  <script src="motion.js"></script>
 </body>
 </html>

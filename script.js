@@ -13,7 +13,10 @@
 
   // ---------- Header e menu ----------
   const hd = $('#hd');
-  ScrollTrigger.create({ start: 80, onToggle: (self) => hd.classList.toggle('is-solid', self.isActive) });
+  // header ganha fundo depois de 80px de rolagem
+  const syncHeader = () => hd.classList.toggle('is-solid', scrollY > 80);
+  addEventListener('scroll', syncHeader, { passive: true });
+  syncHeader();
 
   const burger = $('#burger');
   const sheet = $('#navSheet');
@@ -29,17 +32,22 @@
   addEventListener('keydown', (e) => { if (e.key === 'Escape') setSheet(false); });
 
   // ---------- Aberto agora (horário de Fortaleza) ----------
-  const HOURS = { jardins: () => [12, 24], riomar: (d) => (d === 0 ? [12, 22] : [12, 24]) };
+  // Fecho do jantar por unidade e dia (0 = domingo); almoço é 11h30–16h, jantar abre às 18h
+  const DINNER_CLOSE = {
+    jardins: (d) => (d === 0 ? 21 : 23),
+    riomar: (d) => (d === 0 ? 21 : d >= 1 && d <= 4 ? 22 : 23),
+  };
+  const HOURS = { jardins: (d) => [[11.5, 16], [18, DINNER_CLOSE.jardins(d)]], riomar: (d) => [[11.5, 16], [18, DINNER_CLOSE.riomar(d)]] };
   const updateOpen = () => {
     const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Fortaleza', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date());
     const get = (t) => parts.find((p) => p.type === t).value;
     const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
     const h = (Number(get('hour')) % 24) + Number(get('minute')) / 60;
     $$('.open').forEach((el) => {
-      const [o, c] = HOURS[el.dataset.unit](day);
-      const open = h >= o && h < c;
+      const shifts = HOURS[el.dataset.unit](day);
+      const open = shifts.some(([o, c]) => h >= o && h < c);
       el.classList.toggle('is-open', open);
-      el.textContent = open ? 'Aberto agora' : 'Abre às 12h';
+      el.textContent = open ? 'Aberto agora' : h >= 16 && h < 18 ? 'Abre às 18h' : 'Abre às 11h30';
     });
   };
   updateOpen();
@@ -135,7 +143,7 @@
   heroVisible = heroST.isActive;
   document.addEventListener('visibilitychange', () => { document.hidden ? progressTween?.pause() : heroVisible && !hovering && progressTween?.resume(); });
 
-  // ---------- História: capítulos deslizam para o lado com o scroll ----------
+  // ---------- História: slide lateral automático ----------
   const story = $('#historia');
   const storyPin = $('.story__pin');
   const storyTrack = $('#storyTrack');
@@ -143,44 +151,63 @@
   const storyBar = $('#storyBar');
 
   const setupStory = () => {
+    // Slide lateral automático: troca de capítulo sozinho e pelos botões ← →
     story.classList.add('story--h');
     const n = chapters.length;
-    const slide = gsap.to(storyTrack, {
-      x: () => -(n - 1) * innerWidth,
-      ease: 'none',
-      scrollTrigger: {
-        // mais rolagem por capítulo + scrub alto = deslize lento e amortecido
-        trigger: storyPin, pin: true, start: 'top top', end: () => `+=${(n - 1) * innerWidth * 1.6}`,
-        scrub: 1.6, invalidateOnRefresh: true,
-        snap: { snapTo: 1 / (n - 1), duration: { min: 0.6, max: 1.4 }, delay: 0.15, ease: 'power3.inOut' },
-        onUpdate: (self) => {
-          storyBar.style.transform = `scaleX(${self.progress})`;
-          storyNum.textContent = ROMAN[Math.round(self.progress * (n - 1))];
-        },
+    const AUTO = 7;
+    let current = 0;
+    let timer = null;
+    let visible = false;
+    let hovering = false;
+
+    const bodies = chapters.map((ch) => $$('.chapter__body > *:not(.chapter__num)', ch));
+    gsap.set(bodies.flat(), { autoAlpha: 0, x: 40 });
+
+    const runTimer = () => {
+      timer?.kill();
+      timer = gsap.fromTo(storyBar, { scaleX: 0 }, { scaleX: 1, duration: AUTO, ease: 'none', onComplete: () => go(current + 1) });
+      if (!visible || hovering || document.hidden) timer.pause();
+    };
+
+    const go = (i) => {
+      const prev = current;
+      current = (i + n) % n;
+      gsap.to(storyTrack, { xPercent: (-100 / n) * current, duration: 1.2, ease: 'power3.inOut' });
+      gsap.fromTo($('.chapter__img img', chapters[current]), { scale: 1.12 }, { scale: 1, duration: 1.8, ease: 'power2.out' });
+      if (prev !== current) gsap.to(bodies[prev], { autoAlpha: 0, x: -30, duration: 0.4, ease: 'power2.in' });
+      gsap.fromTo(bodies[current], { autoAlpha: 0, x: 40 }, { autoAlpha: 1, x: 0, duration: 1, stagger: 0.1, delay: 0.55, ease: 'power3.out' });
+      storyNum.textContent = ROMAN[current];
+      runTimer();
+    };
+
+    const clicks = new AbortController();
+    $$('.story__nav', story).forEach((b) => b.addEventListener('click', () => go(current + Number(b.dataset.dir)), { signal: clicks.signal }));
+    // arrastar para o lado no celular
+    let startX = null;
+    storyPin.addEventListener('pointerdown', (e) => { startX = e.clientX; }, { signal: clicks.signal });
+    storyPin.addEventListener('pointerup', (e) => {
+      if (startX === null) return;
+      const dx = e.clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 50) go(current + (dx < 0 ? 1 : -1));
+    }, { signal: clicks.signal });
+    storyPin.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; timer?.pause(); } }, { signal: clicks.signal });
+    storyPin.addEventListener('pointerleave', () => { hovering = false; if (visible) timer?.resume(); }, { signal: clicks.signal });
+
+    // só corre enquanto a seção está na tela
+    ScrollTrigger.create({
+      trigger: story, start: 'top 70%', end: 'bottom 30%',
+      onToggle: (self) => {
+        visible = self.isActive;
+        if (visible && !timer) go(0);
+        else if (visible && !hovering) timer?.resume();
+        else timer?.pause();
       },
     });
 
-    chapters.forEach((ch, i) => {
-      // foto desliza um pouco mais devagar que o quadro (parallax lateral)
-      gsap.fromTo($('.chapter__img img', ch), { xPercent: -5 }, {
-        xPercent: 5, ease: 'none',
-        scrollTrigger: { trigger: ch, containerAnimation: slide, start: 'left right', end: 'right left', scrub: true },
-      });
-      // texto entra quando o capítulo chega
-      gsap.from($$('.chapter__body > *:not(.chapter__num)', ch), {
-        autoAlpha: 0, x: 30, duration: 1.4, stagger: 0.1, ease: 'power2.out',
-        // o 1º capítulo já começa na tela: entra quando a seção chega (scroll vertical); os outros, quando deslizam
-        scrollTrigger: i === 0
-          ? { trigger: storyPin, start: 'top 70%', toggleActions: 'play none none reverse' }
-          : { trigger: ch, containerAnimation: slide, start: 'left 55%', toggleActions: 'play none none reverse' },
-      });
-      gsap.fromTo($('.chapter__num', ch), { xPercent: 25 }, {
-        xPercent: -25, ease: 'none',
-        scrollTrigger: { trigger: ch, containerAnimation: slide, start: 'left right', end: 'right left', scrub: true },
-      });
-    });
-
     return () => {
+      clicks.abort();
+      timer?.kill();
       story.classList.remove('story--h');
       gsap.set([storyTrack, storyBar, ...$$('.chapter__img img, .chapter__body > *', story)], { clearProps: 'all' });
     };
@@ -244,14 +271,15 @@
     TIMES.forEach((t) => bkTimes.appendChild(chip('hora', t, t, t === '20:00')));
   };
 
-  // RioMar fecha às 22h no domingo: desativa horários que não cabem
+  // Desativa horários de jantar a menos de 30 min do fechamento da unidade no dia escolhido
   const syncTimes = () => {
     const unit = bkForm.elements.unidade.value;
     const day = bkForm.elements.dia.value;
-    const sunday = day && new Date(`${day}T12:00`).getDay() === 0;
+    const close = day ? DINNER_CLOSE[unit](new Date(`${day}T12:00`).getDay()) : 23;
     const inputs = $$('input', bkTimes);
     inputs.forEach((inp) => {
-      inp.disabled = unit === 'riomar' && sunday && inp.value >= '21:30';
+      const [hh, mm] = inp.value.split(':').map(Number);
+      inp.disabled = hh + mm / 60 > close - 0.5;
       if (inp.disabled && inp.checked) inputs.find((x) => x.value === '20:00').checked = true;
     });
   };
@@ -403,6 +431,7 @@
       onComplete: () => { words.forEach((s) => s.revert()); endIntro(); runProgress(); },
     });
     introTl
+      .to('.intro__flame', { autoAlpha: 0, duration: 0.4 }, 1.9)
       .from(introKicker, { autoAlpha: 0, y: 12, duration: 0.9, ease: 'power3.out' }, 0.2)
       .add(() => animate(chars, { translateY: ['105%', '0%'], duration: 1300, delay: stagger(45), ease: 'outExpo' }), 0.35)
       .to(introKicker, { autoAlpha: 0, duration: 0.4 }, 1.9)
@@ -436,7 +465,7 @@
 
     const measure = () => {
       const mobile = innerWidth < 900;
-      D = mobile ? Math.min(innerWidth * 0.62, innerHeight * 0.36) : Math.min(innerHeight * 0.5, 440);
+      D = mobile ? Math.min(innerWidth * 0.62, innerHeight * 0.36) : Math.min(innerHeight * 0.44, 400);
       R = mobile ? innerWidth * 1.15 : Math.max(innerWidth * 0.6, 820);
       // ângulo entre pratos para deixar um respiro de ~35% do diâmetro
       STEP = (2 * Math.asin(Math.min(1, (D * 1.35) / (2 * R))) * 180) / Math.PI;
@@ -473,6 +502,10 @@
           autoAlpha: Math.abs(d) > 2.6 ? 0 : 1,
         });
       });
+      // texto esmaece (sem sumir) enquanto a roda gira e volta nítido quando o prato encaixa
+      const settle = Math.abs(pos - Math.round(pos));
+      const k = Math.min(1, settle * 2.5);
+      gsap.set('.wheel__info', { autoAlpha: 1 - k * 0.55, filter: `blur(${k * 2}px)` });
       const idx = Math.round(pos);
       if (idx !== active) { active = idx; setInfo(); }
     };
@@ -480,10 +513,11 @@
     measure();
     const st = ScrollTrigger.create({
       trigger: wheelPin, pin: true, start: 'top top',
-      // mais rolagem por prato + scrub alto = giro lento e amortecido
-      end: () => `+=${(plates.length - 1) * innerHeight * 1.15}`,
-      scrub: 1.6,
-      snap: { snapTo: 1 / (plates.length - 1), duration: { min: 0.6, max: 1.4 }, delay: 0.15, ease: 'power3.inOut' },
+      // menos rolagem por prato + scrub curto = resposta rápida
+      end: () => `+=${(plates.length - 1) * innerHeight * 0.6}`,
+      scrub: 0.7,
+      // um toque na rodinha já leva ao próximo prato: encaixe na direção da rolagem, quase sem espera
+      snap: { snapTo: 1 / (plates.length - 1), directional: true, inertia: false, duration: { min: 0.35, max: 0.7 }, delay: 0.02, ease: 'power3.inOut' },
       invalidateOnRefresh: true,
       onUpdate: (self) => render(self.progress),
       onRefreshInit: measure,
@@ -510,6 +544,7 @@
     return () => {
       st.kill(true);
       wheel.classList.remove('wheel--live');
+      gsap.set('.wheel__info', { clearProps: 'all' });
       wheel.style.removeProperty('--R');
       wheel.style.removeProperty('--D');
       clicks.abort();
@@ -521,7 +556,7 @@
   // ---------- Animações de entrada e scroll (só com movimento liberado) ----------
   const setupMotion = () => {
     const splits = [];
-    const undoStory = setupStory(); // antes da carta: os pins precisam ser criados na ordem da página
+    const undoStory = setupStory();
     const undoWheel = setupWheel();
 
     // Títulos de seção: palavras sobem de dentro de uma máscara (anime.js)
